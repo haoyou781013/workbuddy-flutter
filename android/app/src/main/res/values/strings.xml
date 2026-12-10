@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">WorkBuddy 网关</string>
+    <string name="notif_channel">网关服务</string>
+    <string name="notif_title">WorkBuddy 网关运行中</string>
+    <string name="notif_stop">停止</string>
+</resources>
