@@ -34,8 +34,8 @@ jobs:
         run: flutter pub get
 
       - name: Build debug APK (arm64)
-        run: # Chaquopy 需要 ndk.abiFilters=arm64，与 --split-per-abi 冲突，
-          # 所以打单 ABI 包
+        run: |
+          # Chaquopy 需要 ndk.abiFilters=arm64，与 --split-per-abi 冲突
           flutter build apk --debug --target-platform android-arm64
 
       - name: Show outputs
