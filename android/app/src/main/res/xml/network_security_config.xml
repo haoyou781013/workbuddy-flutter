@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- 网关只监听回环/局域网，明文 HTTP 是设计本身 -->
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>
