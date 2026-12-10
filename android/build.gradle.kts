@@ -1,13 +1,3 @@
-buildscript {
-    repositories {
-        google()
-        mavenCentral()
-    }
-    dependencies {
-        classpath("com.chaquo.python:gradle:17.2.0")
-    }
-}
-
 allprojects {
     repositories {
         google()
