@@ -1,13 +1,9 @@
 plugins {
     id 'com.android.application'
     id 'org.jetbrains.kotlin.android'
+    id 'com.chaquopy.python'
     id 'dev.flutter.flutter-gradle-plugin'
 }
-
-// Chaquopy 没有 plugins DSL 的 marker，只能旧式 apply；
-// classpath 由根 build.gradle.kts 的 buildscript 提供。
-// Kotlin DSL 下 chaquopy {} 扩展无类型访问器，所以这个模块用 Groovy。
-apply plugin: 'com.chaquopy.python'
 
 android {
     namespace = "com.hy.wbflutter"
@@ -53,7 +49,8 @@ android {
 
 chaquopy {
     defaultConfig {
-        version = "3.11"
+        // Chaquopy 17：buildPython 必须与应用 Python 同版本，runner 自带 3.12
+        version = "3.12"
         buildPython "python3"
         // 网关零第三方依赖（纯标准库）
         pip {}
