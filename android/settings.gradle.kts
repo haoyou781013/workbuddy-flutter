@@ -10,6 +10,15 @@ pluginManagement {
 
     includeBuild("$flutterSdkPath/packages/flutter_tools/gradle")
 
+    // Chaquopy 不发布 Gradle plugin marker，把 id 重定向到它的 Maven 模块
+    resolutionStrategy {
+        eachPlugin {
+            if (requested.id.id == "com.chaquopy.python") {
+                useModule("com.chaquo.python:gradle:${requested.version}")
+            }
+        }
+    }
+
     repositories {
         google()
         mavenCentral()
@@ -21,6 +30,7 @@ plugins {
     id("dev.flutter.flutter-plugin-loader") version "1.0.0"
     id("com.android.application") version "9.3.1" apply false
     id("org.jetbrains.kotlin.android") version "2.4.20" apply false
+    id("com.chaquopy.python") version "17.2.0" apply false
 }
 
 include(":app")
