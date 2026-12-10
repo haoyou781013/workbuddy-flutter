@@ -1,100 +1,104 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 
-import 'gateway.dart';
+import 'pages.dart';
+import 'theme.dart';
+import 'widgets/glass_bottom_bar.dart';
 
-void main() {
-  runApp(const WbApp());
+void main() => runApp(const WbApp());
+
+class WbApp extends StatefulWidget {
+  const WbApp({super.key});
+
+  @override
+  State<WbApp> createState() => _WbAppState();
 }
 
-class WbApp extends StatelessWidget {
-  const WbApp({super.key});
+class _WbAppState extends State<WbApp> {
+  Color _seedColor = storeThemeColors.first.color;
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'WorkBuddy 网关',
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF0DBD8B)),
-        useMaterial3: true,
-      ),
-      home: const HomePage(),
+      theme: buildLightTheme(_seedColor),
+      darkTheme: buildDarkTheme(_seedColor),
+      themeMode: ThemeMode.system,
+      home: Shell(seedColor: _seedColor),
     );
   }
 }
 
-class HomePage extends StatefulWidget {
-  const HomePage({super.key});
+class Shell extends StatefulWidget {
+  const Shell({super.key, required this.seedColor});
+
+  final Color seedColor;
 
   @override
-  State<HomePage> createState() => _HomePageState();
+  State<Shell> createState() => _ShellState();
 }
 
-class _HomePageState extends State<HomePage> {
-  Map<String, dynamic> _status = const {};
-  Timer? _timer;
+class _ShellState extends State<Shell> {
+  static const _switchDuration = Duration(milliseconds: 360);
+  static const _switchCurve = Curves.easeInOutCubic;
+  static const _tabs = [
+    (label: '网关', icon: Icons.router_outlined, active: Icons.router),
+    (label: '账号', icon: Icons.people_outline, active: Icons.people),
+    (label: '密钥', icon: Icons.key_outlined, active: Icons.key),
+    (label: '思考', icon: Icons.psychology_outlined, active: Icons.psychology),
+    (label: '设置', icon: Icons.settings_outlined, active: Icons.settings),
+  ];
+
+  int _index = 0;
+  late final PageController _pageController =
+      PageController(initialPage: _index);
+  final ValueNotifier<double> _pagePosition = ValueNotifier<double>(0);
 
   @override
   void initState() {
     super.initState();
-    _refresh();
-    _timer = Timer.periodic(const Duration(seconds: 2), (_) => _refresh());
+    _pageController.addListener(_syncPagePosition);
   }
 
   @override
   void dispose() {
-    _timer?.cancel();
+    _pageController.removeListener(_syncPagePosition);
+    _pageController.dispose();
+    _pagePosition.dispose();
     super.dispose();
   }
 
-  Future<void> _refresh() async {
-    try {
-      final s = await GatewayBridge.status();
-      if (mounted) setState(() => _status = s);
-    } catch (_) {}
+  void _syncPagePosition() {
+    final p = _pageController.page;
+    if (p != null && _pagePosition.value != p) _pagePosition.value = p;
+  }
+
+  void _select(int i) {
+    if (i == _index) return;
+    setState(() => _index = i);
+    _pageController.animateToPage(i,
+        duration: _switchDuration, curve: _switchCurve);
   }
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final running = _status['running'] == true;
-    final phase = _status['phase']?.toString() ?? '未知';
-    final baseUrl = _status['baseUrl']?.toString() ?? '';
     return Scaffold(
-      appBar: AppBar(title: const Text('WorkBuddy 网关')),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Card(
-            child: ListTile(
-              leading: Icon(
-                running ? Icons.check_circle : Icons.pause_circle,
-                color: running ? scheme.primary : scheme.error,
-              ),
-              title: Text(running ? '网关运行中' : '网关未运行'),
-              subtitle: Text('状态：$phase\n$baseUrl'),
-            ),
-          ),
-          const SizedBox(height: 16),
-          FilledButton.icon(
-            onPressed: () async {
-              await GatewayBridge.start();
-              await _refresh();
-            },
-            icon: const Icon(Icons.play_arrow),
-            label: const Text('启动网关'),
-          ),
-          const SizedBox(height: 8),
-          OutlinedButton.icon(
-            onPressed: () async {
-              await GatewayBridge.stop();
-              await _refresh();
-            },
-            icon: const Icon(Icons.stop),
-            label: const Text('停止网关'),
-          ),
+      body: PageView(
+        controller: _pageController,
+        onPageChanged: (i) => setState(() => _index = i),
+        children: const [
+          PlaceholderPage(title: '网关', icon: Icons.router),
+          PlaceholderPage(title: '账号', icon: Icons.people),
+          PlaceholderPage(title: '密钥', icon: Icons.key),
+          PlaceholderPage(title: '思考', icon: Icons.psychology),
+          PlaceholderPage(title: '设置', icon: Icons.settings),
         ],
+      ),
+      extendBody: true,
+      bottomNavigationBar: ShellBottomBar(
+        tabs: _tabs,
+        selectedIndex: _index,
+        onSelected: _select,
+        position: _pagePosition,
       ),
     );
   }
