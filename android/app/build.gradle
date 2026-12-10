@@ -23,9 +23,8 @@ android {
         versionCode = flutter.versionCode
         versionName = flutter.versionName
         ndk {
-            // Chaquopy 3.12 的 Python 只支持 arm64-v8a 与 x86_64；
-            // 变体里出现 armeabi-v7a 会直接构建失败
-            abiFilters "arm64-v8a", "x86_64"
+            // 暂时只打 arm64（Chaquopy 3.12 支持它；armeabi-v7a 会直接构建失败）
+            abiFilters "arm64-v8a"
         }
     }
 
@@ -66,4 +65,12 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+// Flutter 的 Gradle 插件会按 target-platform（默认全部 ABI）重设 ndk.abiFilters，
+// 覆盖 defaultConfig 里的设置；在它之后再收敛一次，只留 Chaquopy 3.12 支持的 ABI
+afterEvaluate {
+    def filters = android.defaultConfig.ndk.abiFilters
+    filters.clear()
+    filters.addAll(["arm64-v8a"])
 }
