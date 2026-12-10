@@ -35,9 +35,9 @@ jobs:
 
       - name: Build debug APK (arm64)
         run: |
-          # ABI 由 build.gradle 的 ndk.abiFilters 决定（arm64 + x86_64），
-          # 不能用 --split-per-abi（与 ndk.abiFilters 冲突）
-          flutter build apk --debug
+          # 只打 arm64：Flutter 插件会据此把 ndk.abiFilters 设为 arm64-v8a，
+          # Chaquopy 才能只看到自己支持的 ABI
+          flutter build apk --debug --target-platform android-arm64
 
       - name: Show outputs
         run: ls -la build/app/outputs/flutter-apk/
