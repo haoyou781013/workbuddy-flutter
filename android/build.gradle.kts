@@ -1,3 +1,13 @@
+buildscript {
+    repositories {
+        google()
+        mavenCentral()
+    }
+    dependencies {
+        classpath("com.chaquo.python:gradle:16.0.0")
+    }
+}
+
 allprojects {
     repositories {
         google()
