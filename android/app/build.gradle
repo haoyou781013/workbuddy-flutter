@@ -23,8 +23,9 @@ android {
         versionCode = flutter.versionCode
         versionName = flutter.versionName
         ndk {
-            // 与上游一致：只打 arm64
-            abiFilters "arm64-v8a"
+            // Chaquopy 3.12 的 Python 只支持 arm64-v8a 与 x86_64；
+            // 变体里出现 armeabi-v7a 会直接构建失败
+            abiFilters "arm64-v8a", "x86_64"
         }
     }
 
