@@ -22,8 +22,11 @@ android {
         targetSdk = 34
         versionCode = flutter.versionCode
         versionName = flutter.versionName
-        // ABI 由 workflow 的 --target-platform android-arm64 决定；
-        // 这里不要写 ndk.abiFilters：会和 Flutter 插件的设置叠加，留下 armeabi-v7a
+        ndk {
+            // 只打 arm64（Chaquopy 3.12 不支持 armeabi-v7a）；
+            // 配合 gradle.properties 的 disable-abi-filtering=true 才不会被 Flutter 覆盖
+            abiFilters "arm64-v8a"
+        }
     }
 
     buildTypes {
