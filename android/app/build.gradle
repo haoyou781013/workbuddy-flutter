@@ -1,9 +1,12 @@
 plugins {
     id 'com.android.application'
     id 'org.jetbrains.kotlin.android'
-    id 'com.chaquopy.python'
     id 'dev.flutter.flutter-gradle-plugin'
 }
+
+// Chaquopy 没有 plugins DSL 的 marker，只能旧式 apply；
+// classpath 由根 build.gradle.kts 的 buildscript 提供
+apply plugin: 'com.chaquopy.python'
 
 android {
     namespace = "com.hy.wbflutter"
