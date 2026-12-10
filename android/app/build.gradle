@@ -1,0 +1,71 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+    id 'dev.flutter.flutter-gradle-plugin'
+}
+
+// Chaquopy 没有 plugins DSL 的 marker，只能旧式 apply；
+// classpath 由根 build.gradle.kts 的 buildscript 提供。
+// Kotlin DSL 下 chaquopy {} 扩展无类型访问器，所以这个模块用 Groovy。
+apply plugin: 'com.chaquopy.python'
+
+android {
+    namespace = "com.hy.wbflutter"
+    compileSdk = 36
+    ndkVersion = flutter.ndkVersion
+    buildToolsVersion = "36.0.0"
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    defaultConfig {
+        applicationId = "com.hy.wbflutter"
+        minSdk = 24
+        targetSdk = 34
+        versionCode = flutter.versionCode
+        versionName = flutter.versionName
+        ndk {
+            // 与上游一致：只打 arm64
+            abiFilters "arm64-v8a"
+        }
+    }
+
+    buildTypes {
+        release {
+            // debug 签名可覆盖安装
+            signingConfig = signingConfigs.debug
+        }
+    }
+
+    packaging {
+        jniLibs {
+            // Chaquopy 的 Python 包按旧式打包
+            useLegacyPackaging = true
+        }
+    }
+
+    buildFeatures {
+        buildConfig = true
+    }
+}
+
+chaquopy {
+    defaultConfig {
+        version = "3.11"
+        buildPython "python3"
+        // 网关零第三方依赖（纯标准库）
+        pip {}
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
+    }
+}
+
+flutter {
+    source = "../.."
+}
