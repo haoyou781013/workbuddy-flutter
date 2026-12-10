@@ -14,7 +14,7 @@ pluginManagement {
     resolutionStrategy {
         eachPlugin {
             if (requested.id.id == "com.chaquopy.python") {
-                useModule("com.chaquo.python:gradle:${requested.version}")
+                useModule("com.chaquo.python:gradle:17.2.0")
             }
         }
     }
