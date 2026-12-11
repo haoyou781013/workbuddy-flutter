@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import 'gateway.dart';
+import 'pages/accounts_page.dart';
+import 'pages/gateway_page.dart';
 import 'pages.dart';
 import 'theme.dart';
 import 'widgets/glass_bottom_bar.dart';
@@ -98,8 +100,8 @@ class _ShellState extends State<Shell> {
         controller: _pageController,
         onPageChanged: (i) => setState(() => _index = i),
         children: const [
-          PlaceholderPage(title: '网关', icon: Icons.router),
-          PlaceholderPage(title: '账号', icon: Icons.people),
+          GatewayPage(),
+          AccountsPage(),
           PlaceholderPage(title: '密钥', icon: Icons.key),
           PlaceholderPage(title: '思考', icon: Icons.psychology),
           PlaceholderPage(title: '设置', icon: Icons.settings),
