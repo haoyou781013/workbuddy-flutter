@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'gateway.dart';
 import 'pages.dart';
 import 'theme.dart';
 import 'widgets/glass_bottom_bar.dart';
@@ -57,6 +58,17 @@ class _ShellState extends State<Shell> {
   void initState() {
     super.initState();
     _pageController.addListener(_syncPagePosition);
+    // 打开即拉起网关：前台服务已在运行时会直接返回
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      try {
+        final s = await GatewayBridge.status();
+        if (s['running'] != true && s['starting'] != true) {
+          await GatewayBridge.start();
+        }
+      } catch (_) {
+        // 桥接不可用时静默，页面上的按钮仍可手动重试
+      }
+    });
   }
 
   @override
