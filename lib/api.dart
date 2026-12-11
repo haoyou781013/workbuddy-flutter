@@ -63,4 +63,8 @@ class WbApi {
         '/accounts${realm == null ? '' : '?realm=$realm'}',
         panel: true,
       );
+
+  /// 用量快照；[range] 取 today/3d/week/month/30d/all
+  Future<Map<String, dynamic>> usage(String range) =>
+      _request('GET', '/usage?range=$range', panel: true);
 }

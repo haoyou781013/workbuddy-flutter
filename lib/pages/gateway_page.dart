@@ -81,7 +81,7 @@ class _GatewayPageState extends State<GatewayPage> {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
         children: [
-          Text('网关',
+          Text('总览',
               style: Theme.of(context)
                   .textTheme
                   .headlineSmall
@@ -90,19 +90,40 @@ class _GatewayPageState extends State<GatewayPage> {
           _card(scheme, [
             Row(
               children: [
-                Icon(running ? Icons.check_circle : Icons.pause_circle,
-                    size: 28, color: running ? scheme.primary : scheme.error),
-                const SizedBox(width: 10),
+                // 聊天室设置页账号行同款：左圆头像（运行中显示对勾），
+                // 右侧主状态 + 监听地址小字
+                CircleAvatar(
+                  radius: 22,
+                  backgroundColor: running
+                      ? scheme.primaryContainer
+                      : scheme.surfaceContainerHighest,
+                  child: Icon(
+                    running ? Icons.check : Icons.pause,
+                    size: 24,
+                    color: running ? scheme.primary : scheme.error,
+                  ),
+                ),
+                const SizedBox(width: 12),
                 Expanded(
-                  child: Text(running ? '网关运行中' : '网关未运行',
-                      style: const TextStyle(
-                          fontSize: 15, fontWeight: FontWeight.w600)),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(running ? '运行中' : '未运行',
+                          style: const TextStyle(
+                              fontSize: 15, fontWeight: FontWeight.w600)),
+                      const SizedBox(height: 2),
+                      Text('监听 $baseUrl',
+                          style: TextStyle(
+                              fontSize: 11,
+                              color: scheme.onSurfaceVariant)),
+                    ],
+                  ),
                 ),
               ],
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 10),
             _kv(scheme, '状态', phase),
-            _kv(scheme, '监听', '$baseUrl（$port）'),
+            _kv(scheme, '端口', port),
             _kv(scheme, '局域网', lan ? '已开启' : '仅本机'),
             _kv(scheme, '账号', '$accounts（可用 $ready）'),
             _kv(scheme, '区域', realm),

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'gateway.dart';
 import 'pages/accounts_page.dart';
 import 'pages/gateway_page.dart';
+import 'pages/usage_page.dart';
 import 'pages.dart';
 import 'theme.dart';
 import 'widgets/glass_bottom_bar.dart';
@@ -44,10 +45,10 @@ class _ShellState extends State<Shell> {
   static const _switchDuration = Duration(milliseconds: 360);
   static const _switchCurve = Curves.easeInOutCubic;
   static const _tabs = [
-    (label: '网关', icon: Icons.router_outlined, active: Icons.router),
+    (label: '总览', icon: Icons.dashboard_outlined, active: Icons.dashboard),
     (label: '账号', icon: Icons.people_outline, active: Icons.people),
     (label: '密钥', icon: Icons.key_outlined, active: Icons.key),
-    (label: '思考', icon: Icons.psychology_outlined, active: Icons.psychology),
+    (label: '用量', icon: Icons.insights_outlined, active: Icons.insights),
     (label: '设置', icon: Icons.settings_outlined, active: Icons.settings),
   ];
 
@@ -103,7 +104,7 @@ class _ShellState extends State<Shell> {
           GatewayPage(),
           AccountsPage(),
           PlaceholderPage(title: '密钥', icon: Icons.key),
-          PlaceholderPage(title: '思考', icon: Icons.psychology),
+          UsagePage(),
           PlaceholderPage(title: '设置', icon: Icons.settings),
         ],
       ),
