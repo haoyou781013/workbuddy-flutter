@@ -227,26 +227,6 @@ public final class PyRunner {
 
     // ---------------------------------------------------------------- 停止 / 重启
 
-    /**
-     * 只停止 Python 解释器，不动 App 进程。
-     *
-     * <p>原项目「停止」= 彻底退出（shutdown() 里 killProcess），在手机壳里
-     * 点一下「停止网关」整个 App 就没了，表现成闪退。这里只停解释器，
-     * Python 服务器线程随解释器一起结束。</p>
-     */
-    public static void stopPython() {
-        running = false;
-        STARTING.set(false);
-        try {
-            if (Python.isStarted()) {
-                Python.stop();
-            }
-        } catch (Throwable e) {
-            Log.w(TAG, "Python.stop 失败", e);
-        }
-        phase = "已停止";
-    }
-
     public static void shutdown() {
         try {
             if (Python.isStarted()) {

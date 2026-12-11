@@ -1,10 +1,12 @@
 package com.hy.wbflutter;
 
+import android.app.AlarmManager;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.Service;
+import android.content.Context;
 import android.content.Intent;
 import android.graphics.drawable.Icon;
 import android.os.Build;
@@ -177,17 +179,32 @@ public class GatewayService extends Service {
         if (ACTION_STOP.equals(action)) {
             ticking = false;
             handler.removeCallbacks(tick);
-            // 记住「用户手动停的」：重新打开 App 时不再自动拉起
+            // 记住「用户手动停的」：重启后的 App 不再自动拉起网关
             new Prefs(this).setManuallyStopped(true);
             releaseWakeLock();
             stopForeground(true);
             stopSelf();
-            // Python 解释器在后台线程停：主线程停会阻塞 >5s 触发 FGS 超时
+            // Chaquopy 没有 Python.stop()：停解释器只能杀进程。
+            // 先挂一个 1.2 秒后的 Activity 拉起，再退出进程 ——
+            // 用户看到的是「App 闪一下回来、网关已停止」，而不是闪退到桌面。
+            try {
+                Intent open = new Intent(this, MainActivity.class);
+                open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                PendingIntent pi = PendingIntent.getActivity(this, 0x3a71, open,
+                        PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+                AlarmManager am = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
+                if (am != null) {
+                    am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,
+                            System.currentTimeMillis() + 1200, pi);
+                }
+            } catch (Throwable ignored) {
+            }
             new Thread(() -> {
                 try {
-                    PyRunner.stopPython();
-                } catch (Throwable ignored) {
+                    Thread.sleep(300);
+                } catch (InterruptedException ignored) {
                 }
+                PyRunner.shutdown();
             }, "wb-stop").start();
             return START_NOT_STICKY;
         }
