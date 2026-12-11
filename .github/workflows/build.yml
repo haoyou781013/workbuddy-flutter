@@ -30,6 +30,12 @@ jobs:
           channel: stable
           cache: true
 
+      - name: Restore fixed debug keystore
+        run: |
+          mkdir -p ~/.android
+          cp android/debug.keystore ~/.android/debug.keystore
+          chmod 600 ~/.android/debug.keystore
+
       - name: Flutter pub get
         run: flutter pub get
 
