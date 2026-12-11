@@ -177,13 +177,23 @@ public class GatewayService extends Service {
         if (ACTION_STOP.equals(action)) {
             ticking = false;
             handler.removeCallbacks(tick);
+            // 记住「用户手动停的」：重新打开 App 时不再自动拉起
+            new Prefs(this).setManuallyStopped(true);
             releaseWakeLock();
-            PyRunner.shutdown();
+            stopForeground(true);
             stopSelf();
+            // Python 解释器在后台线程停：主线程停会阻塞 >5s 触发 FGS 超时
+            new Thread(() -> {
+                try {
+                    PyRunner.stopPython();
+                } catch (Throwable ignored) {
+                }
+            }, "wb-stop").start();
             return START_NOT_STICKY;
         }
 
         Prefs prefs = new Prefs(this);
+        prefs.setManuallyStopped(false);   // 显式启动 = 用户要它跑
         if (!PyRunner.isRunning() && !PyRunner.isStarting()) {
             PyRunner.start(this, prefs.port(), prefs.lan(), prefs.panelPwd());
         }

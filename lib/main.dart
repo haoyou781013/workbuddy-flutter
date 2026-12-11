@@ -65,7 +65,10 @@ class _ShellState extends State<Shell> {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       try {
         final s = await GatewayBridge.status();
-        if (s['running'] != true && s['starting'] != true) {
+        // 用户手动停止过就不自动拉起；点「启动网关」会清掉这个标志
+        if (s['manuallyStopped'] != true &&
+            s['running'] != true &&
+            s['starting'] != true) {
           await GatewayBridge.start();
         }
       } catch (_) {

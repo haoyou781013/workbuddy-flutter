@@ -59,6 +59,7 @@ class MainActivity : FlutterActivity() {
                             "port" to PyRunner.port(),
                             "lan" to PyRunner.lanMode(),
                             "baseUrl" to PyRunner.baseUrl(),
+                            "manuallyStopped" to Prefs(this).manuallyStopped(),
                         )
                     )
 

@@ -66,6 +66,15 @@ public final class Prefs {
     }
 
     /** 悬浮按钮位置，-1 表示还没拖过。 */
+    /** 用户是否手动停止过网关：停止后重新打开 App 不再自动拉起 */
+    public boolean manuallyStopped() {
+        return sp.getBoolean("manually_stopped", false);
+    }
+
+    public void setManuallyStopped(boolean v) {
+        sp.edit().putBoolean("manually_stopped", v).commit();
+    }
+
     public float menuX() {
         return sp.getFloat("menu_x", -1f);
     }
